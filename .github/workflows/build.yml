@@ -1,0 +1,41 @@
+
+name: Build ABSOLUTE Mod
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ABSOLUTE-Fabric-1.20.1-project.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+
+      - name: Extract project
+        run: |
+          unzip ABSOLUTE-Fabric-1.20.1-project.zip -d project
+
+      - name: Build mod
+        working-directory: project/ABSOLUTE-Fabric-1.20.1
+        run: gradle build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ABSOLUTE-Fabric-1.20.1
+          path: project/ABSOLUTE-Fabric-1.20.1/build/libs/*.jar
+          
